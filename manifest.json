@@ -1,0 +1,41 @@
+{
+  "id": "./",
+  "name": "EDS Sekolah Terpadu — Evaluasi Diri Sekolah",
+  "short_name": "EDS Sekolah",
+  "description": "Aplikasi Evaluasi Diri Sekolah berbasis 8 SNP, Rapor Pendidikan (PBD), dan Instrumen Akreditasi BAN-PDM multi-role.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#1B4B9C",
+  "theme_color": "#1B4B9C",
+  "lang": "id",
+  "dir": "ltr",
+  "categories": ["education", "productivity"],
+  "icons": [
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

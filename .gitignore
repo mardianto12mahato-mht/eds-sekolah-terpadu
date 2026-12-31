@@ -1,0 +1,11 @@
+node_modules/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+backend-gas/
+server.js
+PANDUAN_PASANG_INTERAKTIF.html
+pratinjau-*.png
+pratinjau-*.html

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1B4B9C">
+  <meta name="description" content="EDS Sekolah Terpadu — Aplikasi Evaluasi Diri Sekolah berbasis 8 SNP, Rapor Pendidikan (PBD), dan Instrumen Akreditasi BAN-PDM multi-role.">
+  <title>EDS Sekolah Terpadu — Evaluasi Diri Sekolah</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="stylesheet" href="css/app.css?v=1.0.1">
+</head>
+<body>
+  <a href="#mainContent" class="skip-link visually-hidden">Lewati ke konten utama</a>
+  <div id="topProgress" class="top-progress" aria-hidden="true"></div>
+
+  <!-- LAYAR LOGIN -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-shell">
+      <div class="login-brand">
+        <div>
+          <span class="login-badge"><span data-icon="school"></span>Evaluasi Diri Sekolah</span>
+          <h1 style="margin-top:16px">EDS Sekolah Terpadu</h1>
+          <p style="margin-top:12px">Satu platform evaluasi mutu sekolah yang memetakan otomatis <strong>8 Standar Nasional Pendidikan (SNP)</strong>, <strong>Rapor Pendidikan / PBD</strong>, dan <strong>Instrumen Akreditasi BAN-PDM 2024</strong>.</p>
+        </div>
+        <ul class="login-features">
+          <li><span data-icon="check"></span><span>Crosswalk otomatis 52 indikator lintas 3 standar — tidak perlu kerja 3 kali.</span></li>
+          <li><span data-icon="folder"></span><span>Bukti fisik tersimpan rapi di Google Drive sekolah atau tautan dokumen resmi.</span></li>
+          <li><span data-icon="target"></span><span>Alur IRB Rapor Pendidikan langsung menjadi Matriks Rencana Benahi &amp; RKT/RKAS.</span></li>
+          <li><span data-icon="shield"></span><span>Multi-role aman: Admin, Kepala Sekolah, TPMPS, Guru/PTK, dan Pengawas Pembina.</span></li>
+        </ul>
+        <div class="small" style="opacity:0.78">Backend: Google Apps Script + Google Sheets &amp; Drive · Token Sesi HMAC</div>
+      </div>
+
+      <div class="login-form-pane">
+        <div>
+          <h2>Masuk ke Aplikasi</h2>
+          <p class="small muted" style="margin-top:4px">Gunakan akun resmi sekolah Anda (atau <code>admin_darurat</code> saat pemasangan pertama).</p>
+        </div>
+        <div id="loginError" class="login-error" role="alert" hidden></div>
+        <form id="loginForm" class="stack" style="gap:14px">
+          <div class="field">
+            <label for="loginUser">Username</label>
+            <input id="loginUser" name="username" type="text" required autocomplete="username" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="Contoh: admin_darurat / kepsek / guru">
+          </div>
+          <div class="field">
+            <label for="loginPass">Kata Sandi</label>
+            <div style="display:flex;gap:6px">
+              <input id="loginPass" name="password" type="password" required autocomplete="current-password" enterkeyhint="done" placeholder="Masukkan kata sandi">
+              <button id="btnTogglePass" type="button" class="btn btn-icon" aria-pressed="false" aria-label="Lihat kata sandi"><span data-icon="eye"></span></button>
+            </div>
+          </div>
+          <button id="btnLoginSubmit" type="submit" class="btn btn-primary" style="width:100%"><span data-icon="lock"></span>Masuk ke EDS Sekolah</button>
+        </form>
+
+        <div class="demo-box">
+          <span class="small muted"><strong>Ingin mencoba tampilan dulu tanpa server?</strong> Pilih peran untuk Mode Demo Lokal (data simulasi tersimpan hanya di tab ini):</span>
+          <div class="demo-roles">
+            <button type="button" class="demo-role-btn" data-demo-role="admin">Admin</button>
+            <button type="button" class="demo-role-btn" data-demo-role="kepsek">Kepala Sekolah</button>
+            <button type="button" class="demo-role-btn" data-demo-role="tpmps">Tim TPMPS</button>
+            <button type="button" class="demo-role-btn" data-demo-role="guru">Guru / PTK</button>
+            <button type="button" class="demo-role-btn" data-demo-role="pengawas">Pengawas</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- APP SHELL -->
+  <div id="appShell" class="app-shell" hidden>
+    <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+
+    <aside id="sidebar" class="sidebar" aria-label="Sidebar aplikasi">
+      <div class="brand-row">
+        <div class="brand-mark">ED</div>
+        <div class="brand-text">
+          <strong>EDS Terpadu</strong>
+          <small id="brandSchool">Sekolah Anda</small>
+        </div>
+      </div>
+
+      <nav class="side-nav" aria-label="Menu utama">
+        <a href="#/dashboard" data-route="dashboard"><span data-icon="dashboard"></span><span>Dashboard</span></a>
+        <a href="#/instrumen" data-route="instrumen"><span data-icon="checklist"></span><span>Instrumen EDS</span></a>
+        <a href="#/bukti" data-route="bukti"><span data-icon="folder"></span><span>Bukti Fisik</span></a>
+        <a href="#/benahi" data-route="benahi"><span data-icon="target"></span><span>Rencana Benahi</span></a>
+        <a href="#/validasi" data-route="validasi"><span data-icon="shield"></span><span>Validasi &amp; Supervisi</span><span id="badgeValidasi" class="nav-badge" hidden>0</span></a>
+        <a href="#/laporan" data-route="laporan"><span data-icon="printer"></span><span>Laporan &amp; Ekspor</span></a>
+        <a href="#/pengaturan" data-route="pengaturan"><span data-icon="settings"></span><span>Pengaturan</span></a>
+      </nav>
+
+      <div class="side-foot">
+        <div class="user-card">
+          <div id="userAvatar" class="user-avatar">AD</div>
+          <div class="user-meta">
+            <strong id="userName">Pengguna</strong>
+            <small id="userRole">Peran</small>
+          </div>
+        </div>
+        <button id="btnLogout" type="button" class="btn btn-sm" style="width:100%"><span data-icon="logout"></span>Keluar</button>
+      </div>
+    </aside>
+
+    <div class="app-body">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="btnMenuToggle" type="button" class="btn btn-ghost btn-icon menu-toggle" aria-label="Buka menu navigasi"><span data-icon="menu"></span></button>
+          <span id="pageCrumb" class="page-crumb">Dashboard Mutu</span>
+        </div>
+        <div class="topbar-right">
+          <span id="connPill" class="status-pill hide-sm"><span class="s-dot"></span><span id="connText">GAS Aktif</span></span>
+          <label for="periodeSelect" class="visually-hidden">Pilih periode tahun EDS</label>
+          <select id="periodeSelect" class="periode-select"></select>
+          <button id="btnTheme" type="button" class="btn btn-ghost btn-icon" aria-label="Ganti tema"><span data-icon="moon"></span></button>
+        </div>
+      </header>
+
+      <main id="mainContent" class="main-content" tabindex="-1"></main>
+    </div>
+
+    <nav class="bottom-nav" aria-label="Navigasi bawah">
+      <a href="#/dashboard" data-route="dashboard"><span data-icon="dashboard"></span><span>Beranda</span></a>
+      <a href="#/instrumen" data-route="instrumen"><span data-icon="checklist"></span><span>Instrumen</span></a>
+      <a href="#/bukti" data-route="bukti"><span data-icon="folder"></span><span>Bukti</span></a>
+      <a href="#/benahi" data-route="benahi"><span data-icon="target"></span><span>Benahi</span></a>
+      <a href="#/laporan" data-route="laporan"><span data-icon="printer"></span><span>Laporan</span></a>
+    </nav>
+  </div>
+
+  <!-- MODAL DIALOG NATIVE (Tanpa role="dialog"/aria-modal manual — sudah bawaan showModal()) -->
+  <dialog id="appDialog" closedby="any" aria-labelledby="dlgTitle">
+    <div class="dlg-head">
+      <h1 id="dlgTitle">Form</h1>
+      <button type="button" class="btn btn-ghost btn-icon" data-dlg-close aria-label="Tutup jendela"><span data-icon="close"></span></button>
+    </div>
+    <div id="dlgBody" class="dlg-body"></div>
+    <div id="dlgFoot" class="dlg-foot"></div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="js/config.js?v=1.0.0"></script>
+  <script src="js/icons.js?v=1.0.0"></script>
+  <script src="js/seed-instrumen.js?v=1.0.0"></script>
+  <script src="js/charts.js?v=1.0.0"></script>
+  <script src="js/api.js?v=1.0.0"></script>
+  <script src="js/demo.js?v=1.0.0"></script>
+  <script src="js/print-export.js?v=1.0.0"></script>
+  <script src="js/views.js?v=1.0.0"></script>
+  <script src="js/app.js?v=1.0.0"></script>
+</body>
+</html>
