@@ -21,6 +21,15 @@ window.EDS_EXPORT = (function () {
   }
 
   function unduhBlob(content, filename, mime) {
+    if (window.AndroidBridge && typeof window.AndroidBridge.saveBase64File === 'function') {
+      try {
+        const bytes = new TextEncoder().encode(String(content));
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        window.AndroidBridge.saveBase64File(btoa(bin), filename, mime);
+        return;
+      } catch (e) { /* fallback blob */ }
+    }
     const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');

@@ -1,0 +1,40 @@
+{
+  "name": "eds-sekolah-terpadu-windows",
+  "version": "1.0.5",
+  "description": "Aplikasi Desktop Windows Online — EDS Sekolah Terpadu (8 SNP, Rapor/PBD, BAN-PDM)",
+  "main": "electron-main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "id.edssekolah.terpadu.windows",
+    "productName": "EDS Sekolah Terpadu",
+    "directories": {
+      "output": "dist-win",
+      "buildResources": "build"
+    },
+    "files": [
+      "electron-main.js",
+      "offline.html",
+      "build/**/*"
+    ],
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  }
+}

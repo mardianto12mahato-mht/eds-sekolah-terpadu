@@ -758,7 +758,11 @@
           }).catch((er) => toast(er.message, 'err'));
         });
       } else if (act === 'print-report') {
-        window.print();
+        if (window.AndroidBridge && typeof window.AndroidBridge.printCurrentPage === 'function') {
+          window.AndroidBridge.printCurrentPage('Laporan_EDS_' + (state.periodeAktif ? state.periodeAktif.tahun : 'Sekolah'));
+        } else {
+          window.print();
+        }
       } else if (act === 'export-instrumen-csv') {
         window.EDS_EXPORT.eksporInstrumenCsv(state.bundle, state.periodeAktif ? state.periodeAktif.nama_periode : 'EDS');
       } else if (act === 'export-benahi-csv') {
@@ -995,6 +999,18 @@
     }
     tampilkanLogin('');
   }
+
+  // Integrasi tombol Back Android APK (tutup dialog / drawer / kembali ke dashboard)
+  window.handleAndroidBackPress = function () {
+    const dlg = $('appDialog');
+    if (dlg && dlg.open) { tutupDialog(); return true; }
+    if ($('sidebar') && $('sidebar').classList.contains('is-open')) { tutupDrawer(); return true; }
+    if (state.me && state.route && state.route !== 'dashboard') {
+      location.hash = '#/dashboard';
+      return true;
+    }
+    return false;
+  };
 
   start();
 })();

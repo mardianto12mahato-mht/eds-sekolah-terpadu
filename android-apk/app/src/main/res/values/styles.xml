@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.EDSSekolah" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/eds_primary</item>
+        <item name="colorPrimaryDark">@color/eds_primary_dark</item>
+        <item name="colorAccent">@color/eds_accent</item>
+        <item name="android:windowBackground">@color/eds_bg</item>
+        <item name="android:statusBarColor">@color/eds_primary</item>
+    </style>
+</resources>

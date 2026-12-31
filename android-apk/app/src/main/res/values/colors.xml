@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="eds_primary">#1B4B9C</color>
+    <color name="eds_primary_dark">#143A7A</color>
+    <color name="eds_accent">#0F766E</color>
+    <color name="eds_bg">#F3F6FA</color>
+</resources>
