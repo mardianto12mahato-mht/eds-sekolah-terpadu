@@ -1,18 +1,18 @@
 /* EDS Sekolah Terpadu — Service Worker (aset statis saja; API GAS tidak pernah di-cache) */
-const CACHE_NAME = 'eds-sekolah-v1.0.1';
+const CACHE_NAME = 'eds-sekolah-v1.0.4';
 const STATIC_ASSETS = [
   './',
   './index.html',
-  './css/app.css?v=1.0.1',
-  './js/config.js?v=1.0.0',
-  './js/icons.js?v=1.0.0',
-  './js/seed-instrumen.js?v=1.0.0',
-  './js/charts.js?v=1.0.0',
-  './js/api.js?v=1.0.0',
-  './js/demo.js?v=1.0.0',
-  './js/print-export.js?v=1.0.0',
-  './js/views.js?v=1.0.0',
-  './js/app.js?v=1.0.0',
+  './css/app.css?v=1.0.4',
+  './js/config.js?v=1.0.4',
+  './js/icons.js?v=1.0.4',
+  './js/seed-instrumen.js?v=1.0.4',
+  './js/charts.js?v=1.0.4',
+  './js/api.js?v=1.0.4',
+  './js/demo.js?v=1.0.4',
+  './js/print-export.js?v=1.0.4',
+  './js/views.js?v=1.0.4',
+  './js/app.js?v=1.0.4',
   './manifest.json',
   './assets/icon.svg'
 ];

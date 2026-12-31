@@ -883,6 +883,11 @@ dialog::backdrop {
   border-bottom: 1px solid var(--line);
 }
 .dlg-head h1 { font-size: 1.15rem; font-weight: 800; }
+.dlg-error {
+  margin: 12px 20px 0;
+  font-weight: 600;
+  flex-shrink: 0;
+}
 .dlg-body {
   padding: 18px 20px;
   overflow-y: auto;

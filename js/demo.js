@@ -366,7 +366,9 @@ window.EDS_DEMO = (function () {
         const lama = d.benahi.find((x) => x.id === p.id);
         if (lama) Object.assign(lama, p, { kode_indikator: ind ? ind.kode : lama.kode_indikator, standar_utama: ind ? ind.standar_utama : lama.standar_utama, diubah_pada: now, progres: p.status === 'selesai' ? 100 : Number(p.progres || 0), estimasi_biaya: Number(p.estimasi_biaya || 0) });
       } else {
-        d.benahi.unshift(Object.assign({ id: uid('bnh'), dibuat_oleh: me.nama_lengkap, dibuat_pada: now }, p, { kode_indikator: ind ? ind.kode : 'UMUM', standar_utama: ind ? ind.standar_utama : 'RAPOR', diubah_pada: now, estimasi_biaya: Number(p.estimasi_biaya || 0), progres: p.status === 'selesai' ? 100 : Number(p.progres || 0) }));
+        const cleanB = Object.assign({}, p);
+        delete cleanB.id;
+        d.benahi.unshift(Object.assign({ dibuat_oleh: me.nama_lengkap, dibuat_pada: now }, cleanB, { id: uid('bnh'), kode_indikator: ind ? ind.kode : 'UMUM', standar_utama: ind ? ind.standar_utama : 'RAPOR', diubah_pada: now, estimasi_biaya: Number(p.estimasi_biaya || 0), progres: p.status === 'selesai' ? 100 : Number(p.progres || 0) }));
       }
       addAudit(me, 'benahi.simpan', 'Menyimpan rencana benahi: ' + p.program_benahi);
       save();
@@ -404,14 +406,28 @@ window.EDS_DEMO = (function () {
     }
     if (action === 'users.list') return { ok: true, data: d.pengguna.map((u) => Object.assign({}, u, { role_label: ROLE_INFO[u.role].label })) };
     if (action === 'users.simpan') {
+      const uname = String(p.username || '').trim().toLowerCase();
+      if (!/^[a-z0-9._-]{3,32}$/.test(uname)) {
+        return { ok: false, error: { code: 'VALIDATION', message: 'Username hanya huruf, angka, titik, _ atau - (3-32 karakter).' } };
+      }
+      if (!ROLE_INFO[p.role]) {
+        return { ok: false, error: { code: 'VALIDATION', message: 'Peran pengguna tidak valid.' } };
+      }
+      const dup = d.pengguna.find((x) => x.username.toLowerCase() === uname && x.id !== p.id);
+      if (dup) {
+        return { ok: false, error: { code: 'VALIDATION', message: 'Username "' + uname + '" sudah digunakan.' } };
+      }
+      const clean = Object.assign({}, p, { username: uname });
+      delete clean.password;
       if (p.id) {
         const u = d.pengguna.find((x) => x.id === p.id);
-        if (u) Object.assign(u, p, { aktif: p.aktif !== false && p.aktif !== 'false' });
+        if (u) Object.assign(u, clean, { aktif: p.aktif !== false && p.aktif !== 'false' });
       } else {
-        d.pengguna.push(Object.assign({ id: uid('u'), login_terakhir: '' }, p, { aktif: true }));
+        delete clean.id;
+        d.pengguna.push(Object.assign({ login_terakhir: '' }, clean, { id: uid('u'), aktif: true }));
       }
       save();
-      return { ok: true, data: { pesan: 'Akun pengguna tersimpan (Demo).' } };
+      return { ok: true, data: { pesan: 'Akun ' + uname + ' tersimpan (Demo).' } };
     }
     if (action === 'users.cabutSesi') return { ok: true, data: { pesan: 'Sesi aktif dicabut (simulasi Demo).' } };
     if (action === 'audit.list') return { ok: true, data: d.audit };

@@ -83,12 +83,48 @@
   function bukaDialog(judul, bodyHtml, footHtml) {
     const dlg = $('appDialog');
     $('dlgTitle').textContent = judul;
+    clearDlgError();
     $('dlgBody').innerHTML = bodyHtml;
     $('dlgFoot').innerHTML = footHtml || '<button type="button" class="btn" data-dlg-close>Tutup</button>';
     if (!dlg.open) dlg.showModal();
   }
 
+  function showDlgError(msg) {
+    const el = $('dlgError');
+    if (el) {
+      el.textContent = msg || 'Terjadi kesalahan saat menyimpan.';
+      el.hidden = false;
+      el.scrollIntoView({ block: 'nearest' });
+    }
+    toast(msg || 'Terjadi kesalahan saat menyimpan.', 'err');
+  }
+
+  function clearDlgError() {
+    const el = $('dlgError');
+    if (el) {
+      el.textContent = '';
+      el.hidden = true;
+    }
+  }
+
+  function setDlgBusy(formId, busy, labelBusy) {
+    const btn = document.querySelector('button[type="submit"][form="' + formId + '"]');
+    if (!btn) return;
+    if (busy) {
+      if (!btn.hasAttribute('data-orig-html')) btn.setAttribute('data-orig-html', btn.innerHTML);
+      btn.disabled = true;
+      btn.textContent = labelBusy || 'Menyimpan...';
+    } else {
+      btn.disabled = false;
+      if (btn.hasAttribute('data-orig-html')) {
+        btn.innerHTML = btn.getAttribute('data-orig-html');
+        btn.removeAttribute('data-orig-html');
+      }
+    }
+  }
+
   function tutupDialog() {
+    clearDlgError();
     const dlg = $('appDialog');
     if (dlg && dlg.open) dlg.close();
   }
@@ -300,7 +336,12 @@
     }
     return Promise.all(calls).then((h) => {
       if (h[0]) state.bundle = h[0];
-      if (h[1]) state.users = h[1];
+      if (h[1]) {
+        state.users = h[1];
+        state.usersRingkas = h[1].filter((u) => u.aktif).map((u) => ({
+          id: u.id, nama_lengkap: u.nama_lengkap, role: u.role, role_label: u.role_label || u.role
+        }));
+      }
       if (h[2]) state.audit = h[2];
       renderSaatIni();
     });
@@ -480,18 +521,18 @@
     ].filter((r) => !(isKepsek && r[0] === 'admin'));
 
     const body =
-      '<form id="formUser" class="stack">' +
+      '<form id="formUser" class="stack" novalidate>' +
         '<input type="hidden" name="id" value="' + V.esc(x.id || '') + '">' +
         '<div class="form-grid">' +
-          '<div class="field"><label for="uUser">Username</label><input id="uUser" name="username" required pattern="[a-z0-9._-]{3,32}" value="' + V.esc(x.username || '') + '" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="mis. guru.kelas5"></div>' +
-          '<div class="field"><label for="uNama">Nama Lengkap</label><input id="uNama" name="nama_lengkap" required value="' + V.esc(x.nama_lengkap || '') + '"></div>' +
+          '<div class="field"><label for="uUser">Username</label><input id="uUser" name="username" required value="' + V.esc(x.username || '') + '" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="mis. guru.kelas5"><span class="hint">3–32 karakter (huruf, angka, titik, _ atau -). Otomatis huruf kecil, tanpa spasi.</span></div>' +
+          '<div class="field"><label for="uNama">Nama Lengkap</label><input id="uNama" name="nama_lengkap" required value="' + V.esc(x.nama_lengkap || '') + '" placeholder="mis. Budi Santoso, S.Pd."></div>' +
           '<div class="field"><label for="uRole">Peran (Role)</label><select id="uRole" name="role">' + roleOpts.map((r) => '<option value="' + r[0] + '"' + (x.role === r[0] ? ' selected' : '') + '>' + r[1] + '</option>').join('') + '</select></div>' +
           '<div class="field"><label for="uTugas">Penugasan Standar (Khusus Guru)</label><select id="uTugas" name="penugasan_standar">' +
             [['SEMUA', 'Semua Standar'], ['SNP', '8 SNP saja'], ['RAPOR', 'Rapor / PBD saja'], ['BANPDM', 'BAN-PDM saja'], ['SNP,BANPDM', '8 SNP & BAN-PDM'], ['SNP,RAPOR', '8 SNP & Rapor']].map((t) => '<option value="' + t[0] + '"' + ((x.penugasan_standar || 'SEMUA') === t[0] ? ' selected' : '') + '>' + t[1] + '</option>').join('') +
           '</select></div>' +
           '<div class="field"><label for="uNip">NIP (opsional)</label><input id="uNip" name="nip" value="' + V.esc(x.nip || '') + '"></div>' +
           '<div class="field"><label for="uJab">Jabatan</label><input id="uJab" name="jabatan" value="' + V.esc(x.jabatan || '') + '"></div>' +
-          '<div class="field span-2"><label for="uPass">' + (x.id ? 'Kata Sandi Baru (kosongkan jika tidak diganti)' : 'Kata Sandi Awal (min. 6 karakter)') + '</label><input id="uPass" name="password" type="password"' + (x.id ? '' : ' required minlength="6"') + ' autocomplete="new-password"></div>' +
+          '<div class="field span-2"><label for="uPass">' + (x.id ? 'Kata Sandi Baru (kosongkan jika tidak diganti)' : 'Kata Sandi Awal (min. 6 karakter)') + '</label><input id="uPass" name="password" type="password"' + (x.id ? '' : ' required minlength="6"') + ' autocomplete="new-password" placeholder="Minimal 6 karakter"></div>' +
           (x.id ? '<div class="field"><label for="uAktif">Status Akun</label><select id="uAktif" name="aktif"><option value="true"' + (x.aktif !== false ? ' selected' : '') + '>Aktif</option><option value="false"' + (x.aktif === false ? ' selected' : '') + '>Nonaktif</option></select></div>' : '') +
         '</div>' +
       '</form>';
@@ -653,6 +694,9 @@
       } else if (act === 'set-cfgtab') {
         state.ui.cfgTab = btn.getAttribute('data-tab');
         renderSaatIni();
+        if (state.ui.cfgTab === 'pengguna' && ['admin', 'kepsek'].includes(state.me.role) && !state.users.length) {
+          Q('users.list', {}).then((u) => { if (u) { state.users = u; renderSaatIni(); } }).catch((er) => toast(er.message, 'err'));
+        }
       } else if (act === 'open-nilai') {
         bukaModalNilai(id);
       } else if (act === 'open-bukti') {
@@ -755,35 +799,43 @@
       }
     });
 
-    // Form submit delegation
+    // Form submit delegation (pakai getAttribute('id') agar aman dari DOM clobbering input name="id")
     document.addEventListener('submit', (e) => {
       const form = e.target;
-      if (form.id === 'formBukti') {
+      const formId = form && form.getAttribute ? form.getAttribute('id') : '';
+      if (formId === 'formBukti') {
         e.preventDefault();
         kirimFormBukti(form);
-      } else if (form.id === 'formBenahi') {
+      } else if (formId === 'formBenahi') {
         e.preventDefault();
+        clearDlgError();
         const fd = Object.fromEntries(new FormData(form).entries());
         fd.periode_id = state.periodeAktifId;
+        setDlgBusy('formBenahi', true);
         T('benahi.simpan', fd).then((r) => {
           tutupDialog();
           return muatUlangSetelahTulis(r.pesan);
-        }).catch((er) => toast(er.message, 'err'));
-      } else if (form.id === 'formSupervisi') {
+        }).catch((er) => showDlgError(er.message)).finally(() => setDlgBusy('formBenahi', false));
+      } else if (formId === 'formSupervisi') {
         e.preventDefault();
+        clearDlgError();
         const fd = Object.fromEntries(new FormData(form).entries());
         fd.periode_id = state.periodeAktifId;
+        setDlgBusy('formSupervisi', true);
         T('supervisi.tambah', fd).then((r) => {
           tutupDialog();
           return muatUlangSetelahTulis(r.pesan);
-        }).catch((er) => toast(er.message, 'err'));
-      } else if (form.id === 'formRevisi') {
+        }).catch((er) => showDlgError(er.message)).finally(() => setDlgBusy('formSupervisi', false));
+      } else if (formId === 'formRevisi') {
         e.preventDefault();
+        clearDlgError();
         const cat = form.catatan.value.trim();
+        if (!cat) { showDlgError('Catatan perbaikan wajib diisi.'); $('revCat').focus(); return; }
+        setDlgBusy('formRevisi', true);
         T('penilaian.validasi', { periode_id: state.periodeAktifId, indikator_id: form.getAttribute('data-ind-id'), keputusan: 'revisi', catatan: cat })
           .then((r) => { tutupDialog(); return muatUlangSetelahTulis(r.pesan); })
-          .catch((er) => toast(er.message, 'err'));
-      } else if (form.id === 'formPengaturan') {
+          .catch((er) => showDlgError(er.message)).finally(() => setDlgBusy('formRevisi', false));
+      } else if (formId === 'formPengaturan') {
         e.preventDefault();
         const fd = Object.fromEntries(new FormData(form).entries());
         T('pengaturan.simpan', fd).then((r) => {
@@ -791,23 +843,51 @@
           updateShell();
           toast(r.pesan || 'Profil sekolah disimpan.', 'ok');
         }).catch((er) => toast(er.message, 'err'));
-      } else if (form.id === 'formUser') {
+      } else if (formId === 'formUser') {
         e.preventDefault();
+        clearDlgError();
         const fd = Object.fromEntries(new FormData(form).entries());
+        fd.username = String(fd.username || '').trim().toLowerCase();
+        fd.nama_lengkap = String(fd.nama_lengkap || '').trim();
+        const uInp = $('uUser');
+        if (uInp) uInp.value = fd.username;
+        if (!/^[a-z0-9._-]{3,32}$/.test(fd.username)) {
+          showDlgError('Username harus 3–32 karakter tanpa spasi (hanya huruf, angka, titik, underscore _, atau strip -). Contoh: kepsek1 atau guru.kelas5');
+          if (uInp) uInp.focus();
+          return;
+        }
+        if (!fd.nama_lengkap) {
+          showDlgError('Nama lengkap wajib diisi.');
+          if ($('uNama')) $('uNama').focus();
+          return;
+        }
+        if (!fd.id && String(fd.password || '').length < 6) {
+          showDlgError('Kata sandi awal wajib minimal 6 karakter.');
+          if ($('uPass')) $('uPass').focus();
+          return;
+        }
+        if (fd.id && fd.password && String(fd.password).length < 6) {
+          showDlgError('Kata sandi baru minimal 6 karakter (atau kosongkan jika tidak ingin mengganti).');
+          if ($('uPass')) $('uPass').focus();
+          return;
+        }
         if (fd.aktif !== undefined) fd.aktif = fd.aktif === 'true';
+        setDlgBusy('formUser', true, 'Menyimpan akun...');
         T('users.simpan', fd).then((r) => {
           tutupDialog();
           return muatUlangSetelahTulis(r.pesan);
-        }).catch((er) => toast(er.message, 'err'));
-      } else if (form.id === 'formPeriode') {
+        }).catch((er) => showDlgError(er.message)).finally(() => setDlgBusy('formUser', false));
+      } else if (formId === 'formPeriode') {
         e.preventDefault();
+        clearDlgError();
         const fd = Object.fromEntries(new FormData(form).entries());
         fd.aktif = !!form.aktif.checked;
+        setDlgBusy('formPeriode', true);
         T('periode.simpan', fd).then((r) => {
           tutupDialog();
           return T('app.boot', { _fresh: true }).then((b) => { terapkanBoot(b); renderSaatIni(); toast(r.pesan, 'ok'); });
-        }).catch((er) => toast(er.message, 'err'));
-      } else if (form.id === 'formGantiSandi') {
+        }).catch((er) => showDlgError(er.message)).finally(() => setDlgBusy('formPeriode', false));
+      } else if (formId === 'formGantiSandi') {
         e.preventDefault();
         const fd = Object.fromEntries(new FormData(form).entries());
         T('auth.gantiSandi', fd).then((r) => { form.reset(); toast(r.pesan, 'ok'); }).catch((er) => toast(er.message, 'err'));
@@ -818,9 +898,10 @@
   function simpanFormNilai(statusBaru) {
     const form = $('formNilai');
     if (!form) return;
+    clearDlgError();
     const skorRadio = form.querySelector('input[name="skor"]:checked');
     if (!skorRadio) {
-      toast('Pilih skor capaian 1–4 terlebih dahulu.', 'err');
+      showDlgError('Pilih skor capaian 1–4 terlebih dahulu.');
       return;
     }
     const fd = Object.fromEntries(new FormData(form).entries());
@@ -830,7 +911,7 @@
     T('penilaian.simpan', fd).then((r) => {
       tutupDialog();
       return muatUlangSetelahTulis(r.pesan);
-    }).catch((er) => toast(er.message, 'err'));
+    }).catch((er) => showDlgError(er.message));
   }
 
   function kirimFormBukti(form) {
@@ -863,7 +944,7 @@
 
     lanjut.then(() => T('bukti.tambah', payload))
       .then((r) => { tutupDialog(); return muatUlangSetelahTulis(r.pesan); })
-      .catch((er) => toast(er.message, 'err'))
+      .catch((er) => showDlgError(er.message))
       .finally(() => { if (btn) btn.disabled = false; });
   }
 
